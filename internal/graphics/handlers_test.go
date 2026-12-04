@@ -6,9 +6,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"image"
+	"image/color"
+	"image/draw"
 	"image/png"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 
@@ -76,6 +79,79 @@ func TestCorpus(t *testing.T) {
 					}
 				})
 			}
+		}
+	}
+}
+
+func TestCorpusRGBResaveAndStandardEGAExport(t *testing.T) {
+	for _, variant := range []string{"softdisk", "retail"} {
+		for _, h := range []resource.Handler{PicHandler{}, SpriteHandler{}, IntroHandler{}} {
+			name := h.Patterns()[0]
+			t.Run(variant+"/"+name, func(t *testing.T) {
+				original := mustRead(t, variant, name)
+				u, err := h.Unpack(name, original)
+				if err != nil {
+					t.Fatal(err)
+				}
+				assets := make([]string, 0, len(u.Translatable))
+				for asset := range u.Translatable {
+					assets = append(assets, asset)
+					img, err := png.Decode(bytes.NewReader(u.Translatable[asset]))
+					if err != nil {
+						t.Fatal(err)
+					}
+					rgb := image.NewNRGBA(img.Bounds())
+					draw.Draw(rgb, rgb.Bounds(), img, img.Bounds().Min, draw.Src)
+					var encoded bytes.Buffer
+					if err := png.Encode(&encoded, rgb); err != nil {
+						t.Fatal(err)
+					}
+					u.Translatable[asset] = encoded.Bytes()
+				}
+				sort.Strings(assets)
+				if len(assets) == 0 {
+					t.Fatal("no PNG assets exported")
+				}
+				resaved, err := h.Repack(u.Manifest, u.Translatable, u.Meta)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !bytes.Equal(resaved, original) {
+					t.Fatal("RGB PNG resave changed the original game file")
+				}
+				asset := assets[0]
+				img, err := png.Decode(bytes.NewReader(u.Translatable[asset]))
+				if err != nil {
+					t.Fatal(err)
+				}
+				rgb := image.NewNRGBA(img.Bounds())
+				draw.Draw(rgb, rgb.Bounds(), img, img.Bounds().Min, draw.Src)
+				want := color.NRGBA{255, 85, 85, 255}
+				rgb.SetNRGBA(0, 0, want)
+				var encoded bytes.Buffer
+				if err := png.Encode(&encoded, rgb); err != nil {
+					t.Fatal(err)
+				}
+				u.Translatable[asset] = encoded.Bytes()
+				edited, err := h.Repack(u.Manifest, u.Translatable, u.Meta)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if bytes.Equal(edited, original) {
+					t.Fatal("edited light-red pixel did not change the game file")
+				}
+				reopened, err := h.Unpack(name, edited)
+				if err != nil {
+					t.Fatal(err)
+				}
+				got, err := png.Decode(bytes.NewReader(reopened.Translatable[asset]))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if pixel := color.NRGBAModel.Convert(got.At(0, 0)).(color.NRGBA); pixel != want {
+					t.Fatalf("edited PNG export pixel %v, want standard EGA light red %v", pixel, want)
+				}
+			})
 		}
 	}
 }

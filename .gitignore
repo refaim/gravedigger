@@ -1,4 +1,7 @@
 .cache/
+.work/
+.worktrees/
+outputs/
 .tools/
 .claude/
 .vscode

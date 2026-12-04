@@ -18,7 +18,7 @@ func TestPlanarPNGPublicRoundtripAndEdit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for x, want := range []color.NRGBA{{0, 0, 168, 255}, {0, 168, 0, 255}, {168, 0, 0, 255}, {84, 84, 84, 255}} {
+	for x, want := range []color.NRGBA{{0, 0, 170, 255}, {0, 170, 0, 255}, {170, 0, 0, 255}, {85, 85, 85, 255}} {
 		if got := color.NRGBAModel.Convert(img.At(x, 0)).(color.NRGBA); got != want {
 			t.Fatalf("pixel %d: %v, want %v", x, got, want)
 		}
@@ -36,7 +36,7 @@ func TestPlanarPNGPublicRoundtripAndEdit(t *testing.T) {
 			edited.Set(x, y, img.At(x, y))
 		}
 	}
-	edited.SetNRGBA(0, 0, color.NRGBA{0, 168, 168, 255})
+	edited.SetNRGBA(0, 0, color.NRGBA{0, 170, 170, 255})
 	var out bytes.Buffer
 	if err := png.Encode(&out, edited); err != nil {
 		t.Fatal(err)

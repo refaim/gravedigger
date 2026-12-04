@@ -9,8 +9,8 @@ import (
 	"image/png"
 )
 
-// Keep the original game's palette, including its unusual light-red entry.
-var egaPalette = color.Palette{
+// Accept the exact colors written by earlier exports on input only.
+var previousExportInputPalette = color.Palette{
 	color.NRGBA{0, 0, 0, 255},
 	color.NRGBA{0, 0, 168, 255},
 	color.NRGBA{0, 168, 0, 255},
@@ -26,6 +26,26 @@ var egaPalette = color.Palette{
 	color.NRGBA{255, 84, 21, 255},
 	color.NRGBA{255, 84, 255, 255},
 	color.NRGBA{255, 255, 84, 255},
+	color.NRGBA{255, 255, 255, 255},
+}
+
+// Standard EGA RGBI levels normalized from VGA DAC values 0, 21, 42 and 63.
+var egaPalette = color.Palette{
+	color.NRGBA{0, 0, 0, 255},
+	color.NRGBA{0, 0, 170, 255},
+	color.NRGBA{0, 170, 0, 255},
+	color.NRGBA{0, 170, 170, 255},
+	color.NRGBA{170, 0, 0, 255},
+	color.NRGBA{170, 0, 170, 255},
+	color.NRGBA{170, 85, 0, 255},
+	color.NRGBA{170, 170, 170, 255},
+	color.NRGBA{85, 85, 85, 255},
+	color.NRGBA{85, 85, 255, 255},
+	color.NRGBA{85, 255, 85, 255},
+	color.NRGBA{85, 255, 255, 255},
+	color.NRGBA{255, 85, 85, 255},
+	color.NRGBA{255, 85, 255, 255},
+	color.NRGBA{255, 255, 85, 255},
 	color.NRGBA{255, 255, 255, 255},
 }
 
@@ -100,7 +120,8 @@ func pngPixels(data []byte, width, height int) ([]byte, error) {
 		found := false
 		for c, entry := range egaPalette {
 			er, eg, eb, ea := entry.RGBA()
-			if r == er && g == eg && b == eb && a == ea {
+			pr, pg, pb, pa := previousExportInputPalette[c].RGBA()
+			if (r == er && g == eg && b == eb && a == ea) || (r == pr && g == pg && b == pb && a == pa) {
 				pixels[i] = byte(c)
 				found = true
 				break
