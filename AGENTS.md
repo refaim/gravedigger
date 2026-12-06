@@ -20,11 +20,18 @@ Go translation toolkit for Dangerous Dave in the Haunted Mansion.
   the same two archives used by the Python predecessor.
 - Run `go run ./cmd/gravedigger --help` during development.
 - Build with `go build -o bin/gravedigger ./cmd/gravedigger` (use `.exe` on Windows).
-- `internal/app.Version` is the application version; current app version: 4.0.0.
+- `internal/app.Version` is the application version; current app version: 4.0.1.
 - Excelize handles XLSX; Afero provides filesystem access and failure testing.
   The bundled VGA font is embedded in the Go binary.
 - Preserve the `translatable/` and `meta/` layout. Unchanged EXEs roundtrip
   byte-exact; edited EXEs are rebuilt as decompressed MZ files.
+- `intro.png` is the 256x64 animated logo, with EGA blue (index 1) as the
+  transparent key. The 320x200 star field and bottom copyright/hint are rendered
+  separately; keep the logo's original canvas instead of importing a screenshot.
+  Picture/sprite PNG export uses exact standard EGA RGBI colours (0/85/170/255),
+  matching the game's DAC values scaled from 0..63. The older approximate RGB table is an
+  import-only alias for existing PNGs; never use it for new exports. PNG palette
+  positions must not be mistaken for native game colour indices.
 - `strings.xlsx` is one shared workbook with consistently named `Тексты` and
   `Шрифт` sheets. The first sheet has `ID`/`Английский`/`Русский` headers and
   ID/original/translation data. Validate IDs and originals against the original

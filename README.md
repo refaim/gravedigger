@@ -25,6 +25,14 @@ gravedigger repack <output_dir> <repacked_dir>
 
 `repack` takes the edited assets and rebuilds game files ready to play. Keep the extracted `translatable/` and `meta/` directories together.
 
+`intro.png` contains only the 256×64 animated Gamer's Edge logo. Keep that canvas
+and its blue transparent-key colour. The game draws the 320×200 star field and
+the bottom copyright/hint separately, so a full-screen capture cannot replace
+this logo. Picture and sprite PNG export uses the standard 16-colour EGA RGBI
+palette matching the game. Indexed PNGs and RGB PNGs can be imported; colours
+are matched to game indices independently of their positions in the PNG palette. Arbitrary colours
+and alpha transparency are rejected for game pictures and sprites.
+
 `strings.xlsx` is one shared workbook. Its first sheet, `Тексты`, has three
 columns headed `ID`, `Английский`, and `Русский`. Keep IDs and English originals
 unchanged; rows can be reordered because each translation is bound by its ID.
